@@ -27,7 +27,3 @@
 - [Password-Manager](Password-Manager/)
 - [Servlet-Calculator](Servlet-Calculator/)
 - [TaskManager](TaskManager/)
-
-## О содержимом
-
-Папки содержат снимки основных веток исходных репозиториев. История коммитов, другие ветки и issues сюда не переносились. Исходные репозитория сохранены.
