@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Приватна Клініка - Облік</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 40px; background-color: #f9f9f9; }
+        .container { max-width: 1000px; margin: auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        table { border-collapse: collapse; width: 100%; margin-top: 20px; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        th { background-color: #007bff; color: white; }
+        .form-group { margin-bottom: 15px; }
+        input[type="text"] { padding: 8px; width: calc(100% - 20px); margin-top: 5px; border: 1px solid #ccc; border-radius: 4px; }
+        button, .btn { padding: 10px 15px; border: none; border-radius: 4px; cursor: pointer; text-decoration: none; display: inline-block; }
+        .btn-primary { background-color: #28a745; color: white; }
+        .btn-primary:hover { background-color: #218838; }
+        .btn-danger { background-color: #dc3545; color: white; padding: 6px 12px; }
+        .btn-danger:hover { background-color: #c82333; }
+        .btn-secondary { background-color: #6c757d; color: white; }
+        .search-bar { display: flex; gap: 10px; margin-bottom: 20px; }
+        .search-bar input { width: 300px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Система обліку пацієнтів</h2>
+
+    <div class="search-bar">
+        <form th:action="@{/}" method="get">
+            <input type="text" name="keyword" th:value="${keyword}" placeholder="Пошук пацієнта за ПІБ..." required>
+            <button type="submit" class="btn btn-primary">Знайти</button>
+            <a th:href="@{/}" class="btn btn-secondary">Скинути</a>
+        </form>
+    </div>
+
+    <div style="background-color: #f1f1f1; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
+        <h3>Реєстрація нового пацієнта</h3>
+        <form th:action="@{/save}" th:object="${newPatient}" method="post">
+            <div class="form-group">
+                <label>ПІБ:</label>
+                <input type="text" th:field="*{fullName}" required>
+            </div>
+            <div class="form-group">
+                <label>Телефон:</label>
+                <input type="text" th:field="*{phone}" required>
+            </div>
+            <div class="form-group">
+                <label>Діагноз / Призначення:</label>
+                <input type="text" th:field="*{diagnosis}">
+            </div>
+            <button type="submit" class="btn btn-primary">Додати запис</button>
+        </form>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>ПІБ Пацієнта</th>
+                <th>Контактний телефон</th>
+                <th>Медичний запис</th>
+                <th>Дії</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="patient : ${patients}">
+                <td th:text="${patient.id}"></td>
+                <td th:text="${patient.fullName}"></td>
+                <td th:text="${patient.phone}"></td>
+                <td th:text="${patient.diagnosis}"></td>
+                <td>
+                    <a th:href="@{/delete/{id}(id=${patient.id})}" class="btn btn-danger">Видалити</a>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(patients)}">
+                <td colspan="5" style="text-align: center;">Записів не знайдено</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+</body>
+</html>

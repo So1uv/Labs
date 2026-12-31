@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Адміністратор клініки</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 30px; background: #f5f5f5; }
+        .container { background: white; padding: 25px; border-radius: 8px;
+                     box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        h1 { color: #2c3e50; } h2 { color: #34495e; }
+        input, select { padding: 7px; margin: 4px; border: 1px solid #ccc; border-radius: 4px; }
+        button { padding: 8px 16px; border: none; border-radius: 4px; cursor: pointer; }
+        .btn-add { background: #27ae60; color: white; }
+        .btn-del { background: #e74c3c; color: white; }
+        .btn-cancel { background: #e67e22; color: white; }
+        .btn-search { background: #2980b9; color: white; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th { background: #2c3e50; color: white; padding: 10px; text-align: left; }
+        td { padding: 9px; border-bottom: 1px solid #eee; }
+        tr:hover { background: #f9f9f9; }
+        .msg-ok { color: green; } .msg-err { color: red; }
+        .badge-ok { background:#27ae60; color:white; padding:2px 8px; border-radius:10px; font-size:12px; }
+        .badge-cancel { background:#e74c3c; color:white; padding:2px 8px; border-radius:10px; font-size:12px; }
+    </style>
+</head>
+<body>
+<h1>Система управління медичною клінікою</h1>
+<p th:if="${message}" class="msg-ok" th:text="${message}"></p>
+<p th:if="${error}" class="msg-err" th:text="${error}"></p>
+
+<div class="container">
+    <h2>Реєстрація пацієнта</h2>
+    <form th:action="@{/patients}" method="post">
+        <input name="fullName" placeholder="ПІБ пацієнта" required/>
+        <input name="phone" placeholder="Телефон"/>
+        <input name="email" placeholder="Email"/>
+        <input name="diagnosis" placeholder="Діагноз"/>
+        <button type="submit" class="btn-add">Додати пацієнта</button>
+    </form>
+</div>
+
+<div class="container">
+    <h2>Список пацієнтів</h2>
+    <form th:action="@{/}" method="get">
+        <input name="keyword" th:value="${keyword}" placeholder="Пошук за ім'ям..."/>
+        <button type="submit" class="btn-search">Знайти</button>
+        <a href="/" style="margin-left:8px;">Скинути</a>
+    </form>
+    <table>
+        <tr><th>ID</th><th>ПІБ</th><th>Телефон</th><th>Email</th><th>Діагноз</th><th>Дія</th></tr>
+        <tr th:each="p : ${patients}">
+            <td th:text="${p.id}"></td>
+            <td th:text="${p.fullName}"></td>
+            <td th:text="${p.phone}"></td>
+            <td th:text="${p.email}"></td>
+            <td th:text="${p.diagnosis}"></td>
+            <td>
+                <form th:action="@{/patients/{id}/delete(id=${p.id})}" method="post" style="display:inline">
+                    <button type="submit" class="btn-del">Видалити</button>
+                </form>
+            </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(patients)}">
+            <td colspan="6" style="text-align:center;color:gray">Пацієнтів не знайдено</td>
+        </tr>
+    </table>
+</div>
+
+<div class="container">
+    <h2>Запис на прийом</h2>
+    <form th:action="@{/appointments}" method="post">
+        <select name="patientId" required>
+            <option value="">— Пацієнт —</option>
+            <option th:each="p : ${patients}" th:value="${p.id}" th:text="${p.fullName}"></option>
+        </select>
+        <input name="doctorId" type="number" placeholder="ID лікаря" required/>
+        <input name="time" type="datetime-local" required/>
+        <button type="submit" class="btn-add">Записати</button>
+    </form>
+</div>
+
+<div class="container">
+    <h2>Журнал прийомів</h2>
+    <table>
+        <tr><th>ID</th><th>Пацієнт</th><th>Лікар</th><th>Спеціалізація</th><th>Час</th><th>Статус</th><th>Дія</th></tr>
+        <tr th:each="a : ${appointments}">
+            <td th:text="${a.id}"></td>
+            <td th:text="${a.patient.fullName}"></td>
+            <td th:text="${a.doctorName}"></td>
+            <td th:text="${a.specialization}"></td>
+            <td th:text="${a.appointmentTime}"></td>
+            <td>
+                <span th:if="${a.status == 'SCHEDULED'}" class="badge-ok">Заплановано</span>
+                <span th:if="${a.status == 'CANCELLED'}" class="badge-cancel">Скасовано</span>
+            </td>
+            <td>
+                <form th:if="${a.status == 'SCHEDULED'}"
+                      th:action="@{/appointments/{id}/cancel(id=${a.id})}" method="post" style="display:inline">
+                    <button type="submit" class="btn-cancel">Скасувати</button>
+                </form>
+            </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(appointments)}">
+            <td colspan="7" style="text-align:center;color:gray">Записів немає</td>
+        </tr>
+    </table>
+</div>
+</body>
+</html>
